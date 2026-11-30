@@ -930,7 +930,7 @@
   dispatch:
     ZeroTensor, CPU, CUDA, MTIA, MPS, XPU: as_strided_tensorimpl
     Meta: as_strided_tensorimpl_meta_symint
-    QuantizedCPU, QuantizedCUDA: as_strided_qtensorimpl
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: as_strided_qtensorimpl
   device_check: NoCheck
   device_guard: False
   tags: core
@@ -2364,7 +2364,7 @@
     SparseMeta: empty_sparse_symint
     SparseCsrCPU, SparseCsrCUDA, SparseCsrXPU: empty_sparse_compressed
     SparseCsrMeta: empty_sparse_compressed_symint
-    QuantizedCPU, QuantizedCUDA, QuantizedMeta: empty_unknown_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU, QuantizedMeta: empty_unknown_quantized
   tags: core
 
 - func: empty_permuted(SymInt[] size, int[] physical_layout, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor
@@ -2414,7 +2414,7 @@
 - func: _empty_affine_quantized(SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, float scale=1, int zero_point=0, MemoryFormat? memory_format=contiguous_format) -> Tensor
   dispatch:
     CPU: empty_affine_quantized_other_backends_stub
-    QuantizedCPU, QuantizedCUDA: empty_affine_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: empty_affine_quantized
   autogen: _empty_affine_quantized.out
 
 # it's a factory function receiving a tensor argument, thus overriding explicitly
@@ -2423,7 +2423,7 @@
   category_override: factory
   dispatch:
     CPU: empty_per_channel_affine_quantized_other_backends_stub
-    QuantizedCPU, QuantizedCUDA: empty_per_channel_affine_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: empty_per_channel_affine_quantized
   autogen: _empty_per_channel_affine_quantized.out
 
 - func: resize_(Tensor(a!) self, SymInt[] size, *, MemoryFormat? memory_format=None) -> Tensor(a!)
@@ -2456,7 +2456,7 @@
   category_override: factory
   variants: function
   dispatch:
-    QuantizedCPU, QuantizedCUDA: empty_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: empty_quantized
   autogen: empty_quantized.out
 
 - func: empty.out(SymInt[] size, *, MemoryFormat? memory_format=None, Tensor(a!) out) -> Tensor(a!)
@@ -2468,7 +2468,7 @@
   device_guard: False
   dispatch:
     CompositeExplicitAutograd: empty_like
-    QuantizedCPU, QuantizedCUDA: empty_like_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: empty_like_quantized
     SparseCPU, SparseCUDA, SparseMPS, SparseMeta, SparseXPU: empty_like_sparse_coo
     SparseCsrCPU, SparseCsrCUDA, SparseCsrMeta, SparseCsrXPU: empty_like_sparse_csr
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: empty_like_nested
@@ -2481,7 +2481,7 @@
     MPS: empty_strided_mps
     XPU: empty_strided_xpu
     Meta: empty_strided_meta_symint
-    QuantizedCPU, QuantizedCUDA: empty_strided_unknown_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: empty_strided_unknown_quantized
   autogen: empty_strided.out
   tags: core
 
@@ -2658,7 +2658,7 @@
   variants: function, method
   dispatch:
     CPU, CUDA, MPS, XPU: fill_
-    QuantizedCPU, QuantizedCUDA: fill_quantized_
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: fill_quantized_
     Meta: fill_meta_
     SparseCsrCPU, SparseCsrCUDA, SparseCsrMeta, SparseCsrXPU: fill_sparse_csr_
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: fill_nested_
@@ -2669,7 +2669,7 @@
   variants: function, method
   dispatch:
     CPU, CUDA, MPS, XPU: fill_
-    QuantizedCPU, QuantizedCUDA: fill_quantized_
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: fill_quantized_
     Meta: fill_meta_
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: fill_nested_
   autogen: fill.Tensor_out
@@ -5009,7 +5009,7 @@
   device_check: NoCheck
   device_guard: False
   dispatch:
-    CPU, CUDA, Meta, QuantizedCPU, QuantizedCUDA, MPS, MTIA, XPU: _reshape_alias
+    CPU, CUDA, Meta, QuantizedCPU, QuantizedCUDA, QuantizedXPU, MPS, MTIA, XPU: _reshape_alias
     ZeroTensor: _reshape_alias_symint
     # We don't need to support mkldnn since this is handled explicitly by the reshape operator.
 
@@ -5684,7 +5684,7 @@
   device_guard: False
   dispatch:
     CompositeExplicitAutograd: squeeze
-    QuantizedCPU, QuantizedCUDA: squeeze_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: squeeze_quantized
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: squeeze_nested
 
 - func: squeeze.dim(Tensor(a) self, int dim) -> Tensor(a)
@@ -5693,7 +5693,7 @@
   device_guard: False
   dispatch:
     CompositeExplicitAutograd: squeeze
-    QuantizedCPU, QuantizedCUDA: squeeze_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: squeeze_quantized
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: squeeze_dim_nested
   tags: core
 
@@ -5703,7 +5703,7 @@
   device_guard: False
   dispatch:
     CompositeExplicitAutograd: squeeze
-    QuantizedCPU, QuantizedCUDA: squeeze_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: squeeze_quantized
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: squeeze_dim_nested
   tags: core
 
@@ -6426,7 +6426,7 @@
   dispatch:
     CompositeExplicitAutograd: unsqueeze
     SparseCPU, SparseCUDA, SparseMPS, SparseXPU: unsqueeze_sparse
-    QuantizedCPU, QuantizedCUDA: unsqueeze_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: unsqueeze_quantized
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: unsqueeze_nested
   tags: core
 
@@ -6893,7 +6893,7 @@
     SparseCPU, SparseCUDA, SparseMPS, SparseXPU: clone_sparse
     SparseCsrCPU, SparseCsrCUDA, SparseCsrMeta, SparseCsrXPU: clone_sparse_compressed
     MkldnnCPU: mkldnn_clone
-    QuantizedCPU, QuantizedCUDA: quantized_clone
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: quantized_clone
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: clone_nested
   autogen: clone.out
   tags: [core, pointwise]
@@ -7726,7 +7726,7 @@
   variants: function, method
   dispatch:
     CPU, CUDA, XPU: dequantize_cpu_or_cuda
-    QuantizedCPU, QuantizedCUDA: dequantize_quantized
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: dequantize_quantized
   autogen: dequantize.self_out
 
 - func: dequantize.tensors(Tensor[] tensors) -> Tensor[]
@@ -7738,29 +7738,29 @@
 - func: q_scale(Tensor self) -> float
   variants: function, method
   dispatch:
-    QuantizedCPU, QuantizedCUDA: q_scale_quant
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: q_scale_quant
 
 - func: q_zero_point(Tensor self) -> int
   variants: function, method
   dispatch:
-    QuantizedCPU, QuantizedCUDA: q_zero_point_quant
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: q_zero_point_quant
 
 - func: q_per_channel_scales(Tensor self) -> Tensor
   variants: function, method
   dispatch:
-    QuantizedCPU, QuantizedCUDA: q_per_channel_scales
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: q_per_channel_scales
   autogen: q_per_channel_scales.out
 
 - func: q_per_channel_zero_points(Tensor self) -> Tensor
   variants: function, method
   dispatch:
-    QuantizedCPU, QuantizedCUDA: q_per_channel_zero_points
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: q_per_channel_zero_points
   autogen: q_per_channel_zero_points.out
 
 - func: q_per_channel_axis(Tensor self) -> int
   variants: function, method
   dispatch:
-    QuantizedCPU, QuantizedCUDA: q_per_channel_axis
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: q_per_channel_axis
 
 - func: int_repr(Tensor self) -> Tensor
   device_check: NoCheck   # TensorIterator
@@ -7787,7 +7787,7 @@
 - func: qscheme(Tensor self) -> QScheme
   variants: method
   dispatch:
-    QuantizedCPU, QuantizedCUDA: qscheme_quant
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: qscheme_quant
 
 - func: fake_quantize_per_tensor_affine(Tensor self, float scale, int zero_point, int quant_min, int quant_max) -> Tensor
   device_check: NoCheck   # TensorIterator
@@ -8088,7 +8088,7 @@
     CUDA: set_storage_cuda_
     MPS: set_storage_mps_
     XPU: set_storage_xpu_
-    QuantizedCPU, QuantizedCUDA: set_storage_quantized_
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: set_storage_quantized_
   autogen: set.source_Storage_storage_offset, set.source_Storage_storage_offset_out
   tags: inplace_view
 
@@ -8229,7 +8229,7 @@
   device_check: NoCheck
   device_guard: False
   dispatch:
-    CPU, CUDA, QuantizedCPU, QuantizedCUDA, MPS, MTIA, XPU: view
+    CPU, CUDA, QuantizedCPU, QuantizedCUDA, QuantizedXPU, MPS, MTIA, XPU: view
     Meta, ZeroTensor: view_symint
     MkldnnCPU: mkldnn_view
     NestedTensorCPU, NestedTensorHPU, NestedTensorCUDA, NestedTensorXPU: view_nested
@@ -10278,7 +10278,7 @@
   device_guard: False
   dispatch:
     CPU, CUDA, Meta, MPS, MTIA, XPU: unfold
-    QuantizedCPU, QuantizedCUDA: unfold
+    QuantizedCPU, QuantizedCUDA, QuantizedXPU: unfold
 
 - func: unfold_backward(Tensor grad_in, SymInt[] input_sizes, int dim, int size, int step) -> Tensor
   variants: function
