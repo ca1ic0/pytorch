@@ -432,7 +432,7 @@ Tensor& copy_out(const Tensor& self, const Tensor& src, bool non_blocking, Tenso
   const bool dense = !areAnyTensorSubclassLike({self, src, out}) &&
       self.layout() == kStrided && src.layout() == kStrided && out.layout() == kStrided &&
       !self.is_nested() && !src.is_nested() && !out.is_nested() &&
-      (self.device().is_cpu() || self.device().is_cuda()) &&
+      (self.device().is_cpu() || self.device().is_cuda() || self.device().is_xpu()) &&
       !self.is_quantized() && !isShellType(self.scalar_type());
   // get_overlap_status() compares storages, not addresses. Separate storages
   // can share memory (e.g. two from_file(shared=True) mappings of one file),

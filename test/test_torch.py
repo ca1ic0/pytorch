@@ -3767,7 +3767,7 @@ class TestTorchDeviceType(TestCase):
         self.assertEqual(out, expected)
         self.assertEqual(arena, torch.zeros_like(arena))
 
-    @onlyCUDA
+    @onlyAccelerator
     @skipIfTorchDynamo("checks native allocations")
     @skipIfTorchInductor("checks native allocations")
     @parametrize("arena_factor,shared_out,src_dtype", ((1, False, torch.float32), (4, False, torch.float32),
@@ -3778,14 +3778,14 @@ class TestTorchDeviceType(TestCase):
         inp = arena[1:n + 1]
         src = torch.full((n,), 7.0, dtype=src_dtype, device=device)
         out = arena[-n - 1:-1] if shared_out else torch.zeros(n, device=device)
-        torch.cuda.synchronize(device)
-        torch.cuda.reset_peak_memory_stats(device)
-        before = torch.cuda.memory_allocated(device)
+        torch.accelerator.synchronize(device)
+        torch.accelerator.reset_peak_memory_stats(device)
+        before = torch.accelerator.memory_allocated(device)
         self.assertIs(torch.ops.aten.copy.out(inp, src, False, out=out), out)
-        torch.cuda.synchronize(device)
+        torch.accelerator.synchronize(device)
         # A dtype conversion needs one view-sized temporary, never a clone of the arena.
         temporary = 0 if src_dtype == inp.dtype else inp.numel() * inp.element_size()
-        self.assertEqual(torch.cuda.max_memory_allocated(device), before + temporary)
+        self.assertEqual(torch.accelerator.max_memory_allocated(device), before + temporary)
         self.assertEqual(out, src.to(inp.dtype))
         self.assertEqual(inp, torch.zeros_like(inp))
 
