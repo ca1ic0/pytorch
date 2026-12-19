@@ -25,6 +25,7 @@ from torch.testing._internal.common_utils import (
     LazyVal,
     parametrize,
     skipIfXpu,
+    TEST_CUDA,
     TEST_WITH_ROCM,
 )
 from torch.testing._internal.inductor_utils import is_big_gpu, requires_triton
@@ -260,6 +261,7 @@ class MultiKernelTestGeneric(TestCase):
         self.assertEqual(events, ["lock_enter", "lock_exit"])
 
 
+@unittest.skipIf(not TEST_CUDA, "CUDA-only test")
 class MultiKernelTestOnlyCuda(TestCase):
     hw_classification = HardwareClassification.CUDA
 
