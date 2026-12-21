@@ -669,6 +669,14 @@ inductor_override_kwargs["xpu"] = {
     ("_batch_norm_with_update", f64): {"atol": 1e-7, "rtol": 1e-6},
     ("native_layer_norm", f16): {"atol": 5e-3, "rtol": 5e-3},
     ("native_layer_norm", f32): {"atol": 5e-3, "rtol": 5e-3},
+    # torch-xpu-ops#6773: eager XPU _adaptive_avg_pool2d_backward accumulates
+    # grad_input in fp32 opmath with a single final rounding, while the inductor
+    # lowering (round_to_input_dtype in torch/_inductor/lowering.py) deliberately
+    # replicates CUDA eager's per-term fp16 rounding, so compiled-vs-eager
+    # differs by 1-2 fp16 ulps and exceeds the default fp16 tolerances.
+    # Values mirror the CUDA override for the same op class.
+    ("nn.functional.adaptive_avg_pool1d", f16): {"atol": 2e-5, "rtol": 0.02},
+    ("nn.functional.adaptive_avg_pool2d", f16): {"atol": 2e-5, "rtol": 0.02},
     ("nn.functional.batch_norm", f16): {"reference_in_float": True},
     ("nn.functional.batch_norm", f64): {"atol": 1e-6, "rtol": 1e-6},
     ("nn.functional.batch_norm.without_cudnn", f16): {"reference_in_float": True},
