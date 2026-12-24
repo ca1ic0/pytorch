@@ -25508,8 +25508,8 @@ if RUN_GPU:
             self.assertIn("reduction_hint=ReductionHint.OUTER", " ".join(code))
 
         @unittest.skipIf(
-            GPU_TYPE != "cuda" or torch.version.hip is not None,
-            "the small-k topk decomposition is CUDA-only",
+            GPU_TYPE not in ("cuda", "xpu") or torch.version.hip is not None,
+            "the small-k topk decomposition is enabled for CUDA/XPU only",
         )
         def test_topk_small_k(self):
             def reference(x, k, dim):

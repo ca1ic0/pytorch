@@ -204,7 +204,7 @@ def topk_small_k(self, k, dim=-1, largest=True, sorted=True):
     """
     if (
         config.triton.decompose_sort_ops
-        or self.device.type != "cuda"
+        or self.device.type not in ("cuda", "xpu")
         # Not measured on ROCm yet.
         or torch.version.hip is not None
         or self.dtype not in (torch.float16, torch.bfloat16, torch.float32)
