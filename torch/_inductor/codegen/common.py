@@ -628,7 +628,7 @@ def get_backend_features(
         return OrderedSet()
     scheduling = scheduling_ctor(None)
     features = OrderedSet(scheduling.get_backend_features(device))
-    if device_type == "cuda":
+    if device_type in ("cuda", "xpu"):
         features.add(BackendFeature.OPMATH_SCALAR_CASTING)
     return features
 

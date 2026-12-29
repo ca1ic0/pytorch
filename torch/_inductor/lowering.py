@@ -471,7 +471,7 @@ def transform_args(
                 if (
                     dtype in (torch.float16, torch.bfloat16)
                     and arg.get_dtype() == torch.float64
-                    and device.type == "cuda"
+                    and device.type in ("cuda", "xpu")
                     and is_triton(device)
                     and config.triton.codegen_upcast_to_fp32
                 ):
@@ -961,7 +961,7 @@ def make_pointwise(
                     if (
                         inputs[0].get_dtype().is_floating_point
                         and inp_device is not None
-                        and inp_device.type == "cuda"
+                        and inp_device.type in ("cuda", "xpu")
                     ):
                         if (
                             scalar_inputs

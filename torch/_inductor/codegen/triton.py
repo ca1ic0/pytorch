@@ -1610,7 +1610,7 @@ class TritonOverrides(OpOverrides):
         return (
             config.strict_pointwise
             and torch.version.hip is None
-            and V.graph.get_current_device_or_throw().type == "cuda"
+            and V.graph.get_current_device_or_throw().type in ("cuda", "xpu")
         )
 
     @staticmethod
@@ -1626,7 +1626,7 @@ class TritonOverrides(OpOverrides):
         rounds_float64_once = (
             src_dtype == torch.float64
             and dtype in (torch.float16, torch.bfloat16, *TRITON_FLOAT8_DTYPES)
-            and V.graph.get_current_device_or_throw().type == "cuda"
+            and V.graph.get_current_device_or_throw().type in ("cuda", "xpu")
         )
         if src_dtype is not None:
             # Both dtype and src_dtype are set. This is used by torch to(dtype=dtype).
