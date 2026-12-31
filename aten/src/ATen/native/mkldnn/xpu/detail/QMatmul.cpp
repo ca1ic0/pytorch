@@ -132,10 +132,12 @@ void quantized_matmul(
   auto& engine = GpuEngineManager::Instance().get_engine();
   auto& stream = GpuStreamManager::Instance().get_stream();
 
-  at::Tensor m1 = is_onednn_matmul_strides(mat1) ? mat1 : mat1.contiguous();
-  at::Tensor m2 = is_onednn_matmul_strides(mat2) ? mat2 : mat2.contiguous();
-  at::Tensor dst =
-      is_onednn_matmul_strides(result) ? result : result.contiguous();
+  at::Tensor m1 =
+      is_onednn_matmul_strides(mat1) ? mat1 : make_contiguous_and_aligned(mat1);
+  at::Tensor m2 =
+      is_onednn_matmul_strides(mat2) ? mat2 : make_contiguous_and_aligned(mat2);
+  at::Tensor dst = is_onednn_matmul_strides(result) ? result
+                                                    : make_contiguous_and_aligned(result);
 
   int64_t m = dst.size(-2);
   int64_t n = dst.size(-1);

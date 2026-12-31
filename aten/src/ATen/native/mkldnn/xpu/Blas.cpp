@@ -145,9 +145,12 @@ Tensor& addmm_out(
       }
       // in test_addmv_rowmajor_colmajor_incx_incy_lda, binary is a tensor with
       // shape (5, 1) but stride(2, 2)
+      // make_contiguous_and_aligned: .contiguous() is a no-op for an
+      // already-contiguous but not 64-byte-aligned operand, which would hand
+      // a misaligned pointer to oneDNN (issue #7022).
       binary = at::native::onednn::is_onednn_matmul_strides(binary)
           ? binary
-          : binary.contiguous();
+          : at::native::onednn::make_contiguous_and_aligned(binary);
       // For post-binary-add, onednn needs binary scale=1.f
       // Thus we need the following transformation
       // alpha * matmul(mat1, mat2) + beta * binary
@@ -306,7 +309,7 @@ Tensor& baddbmm_out(
       }
       binary = at::native::onednn::is_onednn_matmul_strides(binary)
           ? binary
-          : binary.contiguous();
+          : at::native::onednn::make_contiguous_and_aligned(binary);
       float alpha_ratio = alpha_ / beta_;
       attr.append_post_eltwise(1.f, alpha_ratio, 0.f, attr.kind_with_linear);
       attr.append_post_binary<true>(attr.kind_with_binary_add, binary);

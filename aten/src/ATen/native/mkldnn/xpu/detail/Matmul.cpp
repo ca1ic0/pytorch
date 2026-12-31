@@ -43,10 +43,13 @@ sycl::event matmul(
 
   undo_broadcast_on_batch(m1, m2);
 
-  m1 = is_onednn_matmul_strides(m1) ? m1 : m1.contiguous();
-  m2 = is_onednn_matmul_strides(m2) ? m2 : m2.contiguous();
-  at::Tensor dst =
-      is_onednn_matmul_strides(result) ? result : result.contiguous();
+  // make_contiguous_and_aligned rather than plain .contiguous(): for an
+  // already-contiguous but not 64-byte-aligned operand .contiguous() is a
+  // no-op and would hand a misaligned pointer to oneDNN (issue #7022).
+  m1 = is_onednn_matmul_strides(m1) ? m1 : make_contiguous_and_aligned(m1);
+  m2 = is_onednn_matmul_strides(m2) ? m2 : make_contiguous_and_aligned(m2);
+  at::Tensor dst = is_onednn_matmul_strides(result) ? result
+                                                    : make_contiguous_and_aligned(result);
 
   int64_t m = dst.size(-2);
   int64_t n = dst.size(-1);

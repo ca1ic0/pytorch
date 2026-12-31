@@ -368,12 +368,21 @@ bool is_onednn_matmul_strides(const at::Tensor& tensor) {
   if (tensor_dim != 2 && tensor_dim != 3)
     return false;
 
-  if (tensor.is_contiguous())
-    return true;
-
+  // oneDNN requires GPU memory operands to be at least 64-byte aligned
+  // (see dev_guide_c_and_cpp_apis, "Intel(R) Processor Graphics and
+  // XE-Architecture graphics"). A contiguous tensor sliced from its storage
+  // at an odd element offset (e.g. a bf16 view starting 2 bytes into the
+  // buffer) is contiguous but misaligned, so this check must run before the
+  // contiguity early-return; otherwise the misaligned pointer reaches oneDNN
+  // and matmul silently returns wrong results. Call sites handle the false
+  // return with make_contiguous_and_aligned, which actually copies to an
+  // aligned buffer (.contiguous() alone would be a no-op here).
   if (tensor.storage_offset() > 0 && !is_64_bytes_aligned(tensor)) {
     return false;
   }
+
+  if (tensor.is_contiguous())
+    return true;
 
   // the overlapped cases are not supported
   dnnl::memory::dims strides = get_onednn_strides(tensor);
